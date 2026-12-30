@@ -1,5 +1,7 @@
 # DRIFT: do LLMs still understand you when you write casually?
 
+[![check results](https://github.com/Parshvacancodeit/drift-llm-robustness/actions/workflows/check.yml/badge.svg)](https://github.com/Parshvacancodeit/drift-llm-robustness/actions/workflows/check.yml)
+
 Ask someone if they like the beach and they say "I love getting sand between my toes". You hear yes. DRIFT tests whether a language model still hears yes when that answer is slangy, reworded or cut into fragments.
 
 ![Accuracy on original and casual wording for seven Qwen2.5 sizes](results/headline.png)
@@ -20,6 +22,12 @@ All 123,333 raw predictions are in `results/preds`. No GPU or download needed:
 pip install -r requirements.txt
 python check_results.py        # recomputes the headline numbers in a few seconds
 python analyze.py --boot 40    # rebuilds the tables and figures in about a minute, with rough error ranges
+```
+
+Or with Docker, without installing anything else:
+
+```bash
+docker build -t drift . && docker run --rm drift
 ```
 
 The tables in `results/tables` use 2,000 bootstrap samples, which is the default and takes about 45 minutes on a laptop.
