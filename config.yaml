@@ -1,0 +1,38 @@
+# CARC (GPU) version of config.yaml: same data and conditions, full Qwen2.5-Instruct size ladder in bf16.
+# 0.5B-7B fit on one A100/A40; 14B needs ~32 GB; 32B ~70 GB (1x A100-80GB or 2 GPUs); 72B ~150 GB (2x A100-80GB).
+data:
+  originals: data/items.csv
+  versions: data/variants.csv
+
+seed: 544
+
+models:
+  - {name: qwen2.5-0.5b, backend: hf, repo: Qwen/Qwen2.5-0.5B-Instruct, params_b: 0.5}
+  - {name: qwen2.5-1.5b, backend: hf, repo: Qwen/Qwen2.5-1.5B-Instruct, params_b: 1.5}
+  - {name: qwen2.5-3b,   backend: hf, repo: Qwen/Qwen2.5-3B-Instruct,   params_b: 3.0}
+  - {name: qwen2.5-7b,   backend: hf, repo: Qwen/Qwen2.5-7B-Instruct,   params_b: 7.0}
+  - {name: qwen2.5-14b,  backend: hf, repo: Qwen/Qwen2.5-14B-Instruct,  params_b: 14.0}
+  - {name: qwen2.5-32b,  backend: hf, repo: Qwen/Qwen2.5-32B-Instruct,  params_b: 32.0}
+  - {name: qwen2.5-72b,  backend: hf, repo: Qwen/Qwen2.5-72B-Instruct,  params_b: 72.0}
+  # fallback when no ~150 GB of GPU memory is free: same 72B weights loaded in 8-bit (~75 GB, fits one 80-96 GB GPU).
+  # Only run it if the bf16 72B cannot finish in time; report it as "72B (8-bit)".
+  - {name: qwen2.5-72b-int8, backend: hf, repo: Qwen/Qwen2.5-72B-Instruct, params_b: 72.0, quant: 8bit}
+
+conditions:
+  zero:          {shots: 0}                            # MAIN RESULT: just the question
+  zero_t2:       {shots: 0, template: 1}               # same as zero, question worded differently  } prompt
+  zero_t3:       {shots: 0, template: 2}               # same as zero, third wording               } sensitivity
+  answer_only:   {}                                    # control: reply only, no question - is the model just guessing from words?
+  learn_1:       {shots: 1, exemplar_level: matched}   # learning curve: 1 / 3 / 5 worked examples written in the SAME style
+  learn_3:       {shots: 3, exemplar_level: matched}   #   as the question (clean before clean, L3 before L3).
+  learn_5:       {shots: 5, exemplar_level: matched}   #   Does the clean-vs-informal gap close? = can it learn the style?
+  # optional extras (uncomment to run):
+  # three:     {shots: 3, exemplar_level: L0}          # 3 clean examples before every question
+  # normalize: {max_tokens: 60}                        # model rewrites the reply formally first, then answers
+
+analysis:
+  equivalence_margin: 0.05      # a change smaller than 5 accuracy points counts as 'unaffected'
+
+memorization:
+  max_items: null
+  min_k_percent: 20

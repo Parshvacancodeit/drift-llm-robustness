@@ -1,0 +1,7 @@
+__pycache__/
+.DS_Store
+logs/
+adapters/
+ft_data/
+my_data/
+*.xlsx
